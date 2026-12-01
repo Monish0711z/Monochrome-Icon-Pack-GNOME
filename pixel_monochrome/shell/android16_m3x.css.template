@@ -1,0 +1,588 @@
+/* ===================================================================
+ * Pixel Monochrome - Material You & Android 16 Expressive (M3X) Theme
+ * Dynamic Wallpaper-Tuned Tonal Surfaces and Capsule Elements
+ * =================================================================== */
+
+/* Android 16 Quick Settings Popover Menu Card */
+.popup-menu.panel-menu.quick-settings,
+.popup-menu.panel-menu.quick-settings .popup-menu-content,
+.quick-settings {
+  padding: 18px 18px 22px 18px !important;
+  border-radius: 32px !important;
+  background-color: @SURFACE_COLOR@ !important;
+  border: 1px solid @OUTLINE_COLOR@ !important;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.60) !important;
+}
+
+.quick-settings-grid {
+  spacing-rows: 10px !important;
+  spacing-columns: 10px !important;
+}
+
+/* ===================================================================
+ * Android 16 Pill Quick Toggles (Material You Capsule Toggles)
+ * =================================================================== */
+.quick-toggle,
+.quick-toggle-has-menu {
+  border-radius: 999px !important;
+  min-width: 12.5em !important;
+  max-width: 13.5em !important;
+  min-height: 52px !important;
+  border: none !important;
+  transition-duration: 150ms !important;
+}
+
+/* Inactive Toggle: Material You Tonal Surface Container */
+.quick-toggle {
+  background-color: @SURFACE_CONTAINER@ !important;
+  color: @ON_SURFACE@ !important;
+  border: 1px solid @OUTLINE_COLOR@ !important;
+  box-shadow: none !important;
+}
+
+.quick-toggle:hover {
+  background-color: @SURFACE_HIGH@ !important;
+  color: #ffffff !important;
+}
+
+.quick-toggle:active {
+  background-color: @OUTLINE_COLOR@ !important;
+}
+
+/* Active / Checked State: Solid Dynamic Material You Accent */
+.quick-toggle:checked {
+  background-color: @CONTAINER_COLOR@ !important;
+  color: @GLYPH_COLOR@ !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+}
+
+.quick-toggle:checked:hover {
+  background-color: @CONTAINER_HOVER@ !important;
+  color: @GLYPH_COLOR@ !important;
+}
+
+.quick-toggle:checked:active {
+  background-color: @CONTAINER_ACTIVE@ !important;
+  color: @GLYPH_COLOR@ !important;
+}
+
+/* Inner Layout & Typography */
+.quick-toggle > StBoxLayout {
+  spacing: 9px !important;
+  padding: 0 16px !important;
+}
+
+.quick-toggle:ltr > StBoxLayout {
+  padding-left: 18px !important;
+  padding-right: 18px !important;
+}
+
+.quick-toggle:rtl > StBoxLayout {
+  padding-right: 18px !important;
+  padding-left: 18px !important;
+}
+
+.quick-toggle .quick-toggle-title {
+  font-weight: 700 !important;
+  font-size: 10.5pt !important;
+  color: inherit !important;
+}
+
+.quick-toggle .quick-toggle-subtitle {
+  font-weight: 400 !important;
+  font-size: 8.5pt !important;
+  opacity: 0.85 !important;
+  color: inherit !important;
+}
+
+.quick-toggle .quick-toggle-icon {
+  icon-size: 18px !important;
+  color: inherit !important;
+}
+
+/* Dynamic High-Contrast Glyph and Label coloring when checked */
+.quick-toggle:checked .quick-toggle-title,
+.quick-toggle:checked .quick-toggle-subtitle,
+.quick-toggle:checked .quick-toggle-icon,
+.quick-toggle:checked StIcon,
+.quick-toggle:checked StLabel {
+  color: @GLYPH_COLOR@ !important;
+}
+
+/* ===================================================================
+ * Android 16 Split Menu Pill Toggles (.quick-toggle-has-menu)
+ * =================================================================== */
+.quick-toggle-has-menu .quick-toggle {
+  min-width: auto !important;
+  max-width: auto !important;
+}
+
+.quick-toggle-has-menu .quick-toggle:ltr {
+  border-radius: 999px 0 0 999px !important;
+  padding-right: 0 !important;
+}
+
+.quick-toggle-has-menu .quick-toggle:rtl {
+  border-radius: 0 999px 999px 0 !important;
+  padding-left: 0 !important;
+}
+
+.quick-toggle-has-menu .quick-toggle-menu-button {
+  background-color: @SURFACE_CONTAINER@ !important;
+  color: @ON_SURFACE@ !important;
+  padding: 0 15px !important;
+  min-height: 52px !important;
+  border: 1px solid @OUTLINE_COLOR@ !important;
+  box-shadow: none !important;
+  transition-duration: 150ms !important;
+}
+
+.quick-toggle-has-menu .quick-toggle-menu-button:hover {
+  background-color: @SURFACE_HIGH@ !important;
+  color: #ffffff !important;
+}
+
+.quick-toggle-has-menu .quick-toggle-menu-button:active {
+  background-color: @OUTLINE_COLOR@ !important;
+}
+
+.quick-toggle-has-menu .quick-toggle-menu-button:ltr {
+  border-radius: 0 999px 999px 0 !important;
+}
+
+.quick-toggle-has-menu .quick-toggle-menu-button:rtl {
+  border-radius: 999px 0 0 999px !important;
+}
+
+/* Split Menu Checked States */
+.quick-toggle-has-menu .quick-toggle-menu-button:checked {
+  background-color: @CONTAINER_COLOR@ !important;
+  color: @GLYPH_COLOR@ !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+}
+
+.quick-toggle-has-menu .quick-toggle-menu-button:checked:hover {
+  background-color: @CONTAINER_HOVER@ !important;
+  color: @GLYPH_COLOR@ !important;
+}
+
+.quick-toggle-has-menu .quick-toggle-menu-button:checked:active {
+  background-color: @CONTAINER_ACTIVE@ !important;
+  color: @GLYPH_COLOR@ !important;
+}
+
+.quick-toggle-has-menu .quick-toggle-menu-button:checked StIcon {
+  color: @GLYPH_COLOR@ !important;
+}
+
+/* Hairline Separator Between Pill Halves */
+.quick-toggle-has-menu .quick-toggle-separator {
+  width: 1px !important;
+  background-color: @OUTLINE_COLOR@ !important;
+}
+
+.quick-toggle-has-menu:checked .quick-toggle-separator {
+  background-color: rgba(0, 0, 0, 0.20) !important;
+}
+
+/* ===================================================================
+ * Android 16 Thick Capsule Sliders (.quick-slider)
+ * =================================================================== */
+.quick-slider {
+  margin: 6px 0 !important;
+}
+
+.quick-slider > StBoxLayout {
+  spacing: 10px !important;
+}
+
+.quick-slider .icon-button,
+.quick-slider .button {
+  border-radius: 999px !important;
+  padding: 10px !important;
+  min-height: 42px !important;
+  min-width: 42px !important;
+  background-color: @SURFACE_CONTAINER@ !important;
+  color: @ON_SURFACE@ !important;
+  border: 1px solid @OUTLINE_COLOR@ !important;
+  box-shadow: none !important;
+  transition-duration: 150ms !important;
+}
+
+.quick-slider .icon-button:hover,
+.quick-slider .button:hover {
+  background-color: @SURFACE_HIGH@ !important;
+  color: #ffffff !important;
+}
+
+.quick-slider .icon-button:active,
+.quick-slider .button:active {
+  background-color: @OUTLINE_COLOR@ !important;
+}
+
+.quick-slider .slider-bin {
+  min-height: 42px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  background-color: @SURFACE_CONTAINER@ !important;
+  box-shadow: none !important;
+  border: 1px solid @OUTLINE_COLOR@ !important;
+}
+
+.quick-slider .slider,
+.slider {
+  -barlevel-height: 42px;
+  -barlevel-background-color: transparent;
+  -barlevel-active-background-color: @CONTAINER_COLOR@;
+  -barlevel-overdrive-color: #f2b8b5;
+  -slider-handle-radius: 0px;
+  border-radius: 999px !important;
+  color: @CONTAINER_COLOR@ !important;
+}
+
+.quick-slider .slider:hover,
+.slider:hover {
+  -barlevel-active-background-color: @CONTAINER_HOVER@;
+}
+
+.quick-slider .slider:active,
+.slider:active {
+  -barlevel-active-background-color: @CONTAINER_ACTIVE@;
+}
+
+/* ===================================================================
+ * Android 16 Submenu Card Sheets (.quick-toggle-menu)
+ * =================================================================== */
+.quick-toggle-menu {
+  border-radius: 28px !important;
+  padding: 16px !important;
+  margin: 12px 0 0 !important;
+  background-color: @SURFACE_CONTAINER@ !important;
+  border: 1px solid @OUTLINE_COLOR@ !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.50) !important;
+}
+
+.quick-toggle-menu .header {
+  padding-bottom: 12px !important;
+  spacing-columns: 12px !important;
+}
+
+.quick-toggle-menu .header .title {
+  font-weight: 700 !important;
+  font-size: 12.5pt !important;
+  color: @ON_SURFACE@ !important;
+}
+
+.quick-toggle-menu .header .subtitle {
+  font-size: 9pt !important;
+  color: @ON_SURFACE_VARIANT@ !important;
+}
+
+.quick-toggle-menu .header .icon {
+  icon-size: 20px !important;
+  border-radius: 999px !important;
+  padding: 10px !important;
+  background-color: @SURFACE_HIGH@ !important;
+  color: @ON_SURFACE@ !important;
+}
+
+.quick-toggle-menu .header .icon.active {
+  background-color: @CONTAINER_COLOR@ !important;
+  color: @GLYPH_COLOR@ !important;
+}
+
+.quick-toggle-menu .popup-menu-item {
+  border-radius: 999px !important;
+  padding: 10px 16px !important;
+  margin: 3px 0 !important;
+  color: @ON_SURFACE@ !important;
+  transition-duration: 150ms !important;
+}
+
+.quick-toggle-menu .popup-menu-item:hover,
+.quick-toggle-menu .popup-menu-item:focus,
+.quick-toggle-menu .popup-menu-item.selected {
+  background-color: @SURFACE_HIGH@ !important;
+  color: #ffffff !important;
+}
+
+.quick-toggle-menu .popup-menu-item:active {
+  background-color: @OUTLINE_COLOR@ !important;
+}
+
+/* ===================================================================
+ * Header & Footer System Actions (.quick-settings-system-item)
+ * =================================================================== */
+.quick-settings-system-item > StBoxLayout {
+  spacing: 10px !important;
+  padding-top: 8px !important;
+}
+
+.quick-settings-system-item .icon-button,
+.quick-settings-system-item .button,
+.quick-settings-system-item .power-item {
+  border-radius: 999px !important;
+  background-color: @SURFACE_CONTAINER@ !important;
+  color: @ON_SURFACE@ !important;
+  border: 1px solid @OUTLINE_COLOR@ !important;
+  padding: 10px 16px !important;
+  min-height: 42px !important;
+  box-shadow: none !important;
+  transition-duration: 150ms !important;
+}
+
+.quick-settings-system-item .icon-button:hover,
+.quick-settings-system-item .button:hover,
+.quick-settings-system-item .power-item:hover {
+  background-color: @SURFACE_HIGH@ !important;
+  color: #ffffff !important;
+}
+
+.quick-settings-system-item .icon-button:active,
+.quick-settings-system-item .button:active,
+.quick-settings-system-item .power-item:active {
+  background-color: @OUTLINE_COLOR@ !important;
+}
+
+/* Background Apps item */
+.background-apps-quick-toggle {
+  border-radius: 999px !important;
+  background-color: @SURFACE_CONTAINER@ !important;
+  border: 1px solid @OUTLINE_COLOR@ !important;
+  color: @ON_SURFACE@ !important;
+  padding: 8px 14px !important;
+  margin-top: 8px !important;
+}
+
+/* ===================================================================
+ * Pixel Status Bar (#panel) - Android 16 Floating Pill
+ * =================================================================== */
+#panel {
+  background-color: @SURFACE_COLOR@ !important;
+  font-weight: 600 !important;
+  font-size: 10pt !important;
+  height: 38px !important;
+  margin: 4px 8px 0 8px !important;
+  border-radius: 9999px !important;
+  border: 1px solid @OUTLINE_COLOR@ !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.40) !important;
+  padding: 0 !important;
+}
+
+#panel.unlock-screen, #panel.login-screen, #panel:overview {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+#panel .panel-corner {
+  -panel-corner-radius: 0;
+  -panel-corner-background-color: transparent;
+  -panel-corner-border-width: 0;
+  -panel-corner-border-color: transparent;
+  -panel-corner-opacity: 0;
+}
+
+#panel .panel-button {
+  border-radius: 999px !important;
+  margin: 3px 3px !important;
+  padding: 0 12px !important;
+  color: @ON_SURFACE@ !important;
+  transition-duration: 150ms !important;
+}
+
+#panel .panel-button:hover {
+  background-color: @SURFACE_HIGH@ !important;
+  color: #ffffff !important;
+}
+
+#panel .panel-button:active,
+#panel .panel-button:checked,
+#panel .panel-button:overview {
+  background-color: @CONTAINER_COLOR@ !important;
+  color: @GLYPH_COLOR@ !important;
+}
+
+#panel .panel-button:active StIcon,
+#panel .panel-button:checked StIcon,
+#panel .panel-button:overview StIcon,
+#panel .panel-button:active StLabel,
+#panel .panel-button:checked StLabel,
+#panel .panel-button:overview StLabel {
+  color: @GLYPH_COLOR@ !important;
+}
+
+/* Quick Settings Aggregate Capsule */
+#panel #panelStatusMenu,
+#panel .quick-settings-panel-button {
+  border-radius: 999px !important;
+  background-color: @SURFACE_CONTAINER@ !important;
+  border: 1px solid @OUTLINE_COLOR@ !important;
+  margin: 3px 4px !important;
+}
+
+#panel #panelStatusMenu:hover,
+#panel .quick-settings-panel-button:hover {
+  background-color: @SURFACE_HIGH@ !important;
+}
+
+#panel #panelStatusMenu:checked,
+#panel .quick-settings-panel-button:checked {
+  background-color: @CONTAINER_COLOR@ !important;
+  color: @GLYPH_COLOR@ !important;
+  border-color: transparent !important;
+}
+
+#panel #panelStatusMenu:checked StIcon,
+#panel .quick-settings-panel-button:checked StIcon {
+  color: @GLYPH_COLOR@ !important;
+}
+
+#panel .panel-button#panelActivities {
+  border-radius: 999px !important;
+  background-color: @SURFACE_CONTAINER@ !important;
+  border: 1px solid @OUTLINE_COLOR@ !important;
+  margin: 3px 4px !important;
+  padding: 0 14px !important;
+}
+
+#panel .panel-button#panelActivities:hover {
+  background-color: @SURFACE_HIGH@ !important;
+}
+
+#panel .panel-button#panelActivities:checked,
+#panel .panel-button#panelActivities:overview {
+  background-color: @CONTAINER_COLOR@ !important;
+  color: @GLYPH_COLOR@ !important;
+}
+
+#panel .panel-button.clock-display {
+  border-radius: 999px !important;
+  background-color: @SURFACE_CONTAINER@ !important;
+  border: 1px solid @OUTLINE_COLOR@ !important;
+  margin: 3px 4px !important;
+  padding: 0 16px !important;
+}
+
+#panel .panel-button.clock-display:hover {
+  background-color: @SURFACE_HIGH@ !important;
+}
+
+#panel .panel-button.clock-display:checked {
+  background-color: @CONTAINER_COLOR@ !important;
+  color: @GLYPH_COLOR@ !important;
+}
+
+/* ===================================================================
+ * Material 3 Expressive Popups, Notifications & Calendar
+ * =================================================================== */
+.popup-menu-content {
+  background-color: @SURFACE_COLOR@ !important;
+  border: 1px solid @OUTLINE_COLOR@ !important;
+  border-radius: 28px !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.50) !important;
+}
+
+.popup-menu-item {
+  color: @ON_SURFACE@ !important;
+  border-radius: 16px !important;
+}
+
+.popup-menu-item:hover,
+.popup-menu-item:selected {
+  background-color: @SURFACE_HIGH@ !important;
+  color: #ffffff !important;
+}
+
+.message {
+  border-radius: 24px !important;
+  background-color: @SURFACE_CONTAINER@ !important;
+  border: 1px solid @OUTLINE_COLOR@ !important;
+  color: @ON_SURFACE@ !important;
+}
+
+.message StButton,
+.message .button {
+  border-radius: 999px !important;
+  background-color: @SURFACE_HIGH@ !important;
+  color: @ON_SURFACE@ !important;
+}
+
+.calendar {
+  border-radius: 28px !important;
+  background-color: @SURFACE_COLOR@ !important;
+  border: 1px solid @OUTLINE_COLOR@ !important;
+  padding: 12px !important;
+}
+
+.calendar .calendar-day.calendar-today {
+  background-color: @CONTAINER_COLOR@ !important;
+  color: @GLYPH_COLOR@ !important;
+  border-radius: 999px !important;
+  font-weight: 700 !important;
+}
+
+.calendar .calendar-day.calendar-today:hover {
+  background-color: @CONTAINER_HOVER@ !important;
+  color: @GLYPH_COLOR@ !important;
+}
+
+/* ===================================================================
+ * Modal Dialogs, Search, OSD, Dash
+ * =================================================================== */
+.modal-dialog {
+  border-radius: 32px !important;
+  background-color: @SURFACE_CONTAINER@ !important;
+  border: 1px solid @OUTLINE_COLOR@ !important;
+  padding: 24px !important;
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.65) !important;
+}
+
+.modal-dialog .button {
+  border-radius: 999px !important;
+  padding: 10px 20px !important;
+  min-height: 40px !important;
+  background-color: @SURFACE_HIGH@ !important;
+  color: @ON_SURFACE@ !important;
+}
+
+.modal-dialog .button.default {
+  background-color: @CONTAINER_COLOR@ !important;
+  color: @GLYPH_COLOR@ !important;
+  font-weight: 700 !important;
+}
+
+.osd-window {
+  border-radius: 999px !important;
+  padding: 14px 28px !important;
+  background-color: @SURFACE_COLOR@ !important;
+  border: 1px solid @OUTLINE_COLOR@ !important;
+}
+
+.osd-window .level {
+  -barlevel-height: 8px;
+  -barlevel-active-background-color: @CONTAINER_COLOR@;
+  border-radius: 999px !important;
+}
+
+.search-entry {
+  border-radius: 999px !important;
+  padding: 8px 16px !important;
+  background-color: @SURFACE_CONTAINER@ !important;
+  border: 1px solid @OUTLINE_COLOR@ !important;
+  color: @ON_SURFACE@ !important;
+}
+
+.search-entry:focus {
+  background-color: @SURFACE_HIGH@ !important;
+  border: 2px solid @CONTAINER_COLOR@ !important;
+}
+
+#dash {
+  border-radius: 36px !important;
+  background-color: @SURFACE_COLOR@ !important;
+  border: 1px solid @OUTLINE_COLOR@ !important;
+  padding: 4px 8px !important;
+}

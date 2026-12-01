@@ -1,0 +1,16 @@
+# Reference template. The installer writes a fully quoted user-specific unit.
+[Unit]
+Description=Pixel Monochrome wallpaper and application icon watcher
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+WorkingDirectory="@PROGRAM_ROOT@"
+ExecStart="@PYTHON@" -u -m pixel_monochrome.watcher
+Restart=on-failure
+RestartSec=3
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=default.target

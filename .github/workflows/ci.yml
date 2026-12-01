@@ -1,0 +1,23 @@
+name: Checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Desktop test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-gi python3-gi-cairo python3-cairo python3-pil gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-rsvg-2.0 libgtk-3-bin dbus-x11 xvfb
+      - name: Syntax
+        run: |
+          bash -n install.sh
+          /usr/bin/python3 -m compileall -q pixel_monochrome tests bin/pixel-monochrome
+      - name: Tests
+        env:
+          GSETTINGS_BACKEND: memory
+        run: dbus-run-session -- xvfb-run -a /usr/bin/python3 -m unittest discover -s tests -t .
+      - name: Isolated install and removal
+        run: dbus-run-session -- xvfb-run -a /usr/bin/python3 tools/check_install.py

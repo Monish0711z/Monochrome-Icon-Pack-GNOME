@@ -1,0 +1,28 @@
+name: Icon improvement
+description: Report a missing logo or suggest a glyph refinement.
+body:
+  - type: input
+    id: app
+    attributes:
+      label: Application name
+    validations:
+      required: true
+  - type: input
+    id: method
+    attributes:
+      label: Installation method
+      placeholder: Flatpak app ID, distro package, or AppImage launcher
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What would you improve?
+      description: Include a screenshot if possible, plus your shape and light/dark setting.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Artwork sources (if proposing an asset)
+      description: Link the exact source and its license. Locally extracted logos don't need to be uploaded.

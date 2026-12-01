@@ -1,0 +1,472 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+"""
+Pixel Monochrome CLI.
+Control dynamic recoloring, manual palette override, daemon watcher, and installation.
+"""
+
+import argparse
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+# Ensure package directory is in sys.path
+SCRIPT_DIR = Path(__file__).resolve().parent
+ROOT_DIR = SCRIPT_DIR.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from pixel_monochrome.extractor import (
+    get_current_palette,
+    get_gnome_wallpaper_path,
+    hex_to_rgb,
+    MaterialPalette,
+)
+from pixel_monochrome.shapes import (
+    SUPPORTED_SHAPES,
+    SHAPE_ALIASES,
+    normalize_shape,
+    get_active_shape,
+    set_active_shape,
+)
+from pixel_monochrome.theme_builder import (
+    build_theme,
+    recolor_theme,
+    notify_gnome_shell,
+    update_icon_cache,
+    build_all_shape_variants,
+    DEFAULT_THEME_DIR,
+)
+from pixel_monochrome.watcher import UnifiedThemeWatcher
+from pixel_monochrome.auto_themer import auto_theme_system, auto_theme_desktop_file, sync_variants_from, installed_variant_dirs
+from pixel_monochrome.shell import (
+    build_shell_theme,
+    recolor_shell_theme,
+    is_shell_theme_active,
+    notify_shell_theme,
+    activate_shell_theme,
+    revert_shell_theme,
+    uninstall_shell_theme,
+    DEFAULT_SHELL_THEME_DIR,
+)
+
+
+def cmd_set_shape(args):
+    raw_shape = args.shape
+    try:
+        shape = normalize_shape(raw_shape)
+    except ValueError as e:
+        print(f"Error: {e}", file=sys.stderr)
+        sys.exit(1)
+
+    set_active_shape(shape)
+    info = SUPPORTED_SHAPES[shape]
+    print(f"Active icon container shape set to: '{shape}' ({info['title']} - {info['desc']})")
+    print("Regenerating icons with new container shape...")
+    palette = get_current_palette()
+    recolor_theme(palette, DEFAULT_THEME_DIR, shape=shape)
+    auto_theme_system(DEFAULT_THEME_DIR, palette=palette, force=True, shape=shape)
+    notify_gnome_shell()
+    print(f"Successfully transformed Pixel Monochrome icons to '{shape}' shape!")
+
+
+def cmd_list_shapes(args):
+    active = get_active_shape()
+    print("=" * 66)
+    print("  Pixel Monochrome Supported Icon Container Shapes")
+    print("=" * 66)
+    for name, data in SUPPORTED_SHAPES.items():
+        marker = "[*] ACTIVE" if name == active else "   "
+        print(f"  {marker:<12} {name:<16} : {data['desc']}")
+    print("-" * 66)
+    print("  Aliases:")
+    print("    macos, apple, ios   -> squircle (Apple continuous curve)")
+    print("    round, pixel        -> circle")
+    print("    round-square        -> rounded-square")
+    print("    hex                 -> hexagon")
+    print("    pillow, cushion     -> pebble")
+    print("=" * 66)
+    print(f"To switch shape: pixel-monochrome --shape <name>\n")
+
+
+def cmd_install_variants(args):
+    print("Building all shape variants in ~/.local/share/icons/...")
+    palette = get_current_palette()
+    created = build_all_shape_variants(palette)
+    for v in created:
+        print(f"  - Installed variant: {v.name}")
+    print("\nAll shape variants successfully built and registered with GTK icon cache!")
+    print("You can now pick any shape variant directly in GNOME Tweaks / Settings.")
+
+
+def get_active_theme_dir() -> tuple[str, Path, str]:
+    """Get active icon theme name, directory, and shape."""
+    try:
+        from gi.repository import Gio
+        settings = Gio.Settings.new('org.gnome.desktop.interface')
+        active_name = settings.get_string('icon-theme')
+    except Exception:
+        active_name = DEFAULT_THEME_DIR.name
+
+    if active_name in {path.name for path in installed_variant_dirs()}:
+        active_dir = Path.home() / '.local' / 'share' / 'icons' / active_name
+        if not active_dir.exists():
+            active_dir = DEFAULT_THEME_DIR
+    else:
+        active_dir = DEFAULT_THEME_DIR
+        active_name = DEFAULT_THEME_DIR.name
+
+    shape = get_active_shape(active_name)
+    return active_name, active_dir, shape
+
+
+def cmd_recolor(args):
+    active_name, active_dir, default_shape = get_active_theme_dir()
+    shape = getattr(args, 'shape', None)
+    if shape:
+        set_active_shape(shape)
+        active_shape = normalize_shape(shape)
+    else:
+        active_shape = default_shape
+
+    print(f"Recoloring {active_name} (shape: {active_shape}) from active wallpaper...")
+    wall = get_gnome_wallpaper_path()
+    print(f"Current wallpaper: {wall or 'Default'}")
+    palette = get_current_palette()
+    print(f"Palette: Container={palette.container_hex}, Glyph={palette.glyph_hex}, Base={rgb_to_hex_str(palette.base_rgb)}")
+
+    _apply_palette_everywhere(palette, active_dir, active_shape)
+    print("Icon colors updated.")
+
+
+def _apply_palette_everywhere(palette, active_dir, active_shape):
+    """Recolor the active theme, every other shape variant, and the shell theme."""
+    recolor_theme(palette, active_dir, shape=active_shape)
+    auto_theme_system(active_dir, palette=palette, force=False, shape=active_shape)
+    notify_gnome_shell(active_dir)
+
+    # Sync all other shape variants in background
+    icons_dir = Path.home() / ".local" / "share" / "icons"
+    for d in installed_variant_dirs():
+        if d.is_dir() and d != active_dir and not d.name.endswith("-Alt"):
+            v_shape = get_active_shape(d.name)
+            recolor_theme(palette, d, shape=v_shape)
+
+    # Backfill runtime-generated app icons into variants that are missing them
+    sync_variants_from(active_dir, palette)
+
+    # Shell styling is opt-in and is never created by an icon color change.
+    from pixel_monochrome.release_install import read_state
+    if read_state().get("shell") and is_shell_theme_active():
+        recolor_shell_theme(palette)
+        notify_shell_theme()
+
+
+def rgb_to_hex_str(rgb):
+    return f"#{rgb[0]:02x}{rgb[1]:02x}{rgb[2]:02x}"
+
+
+def cmd_set_color(args):
+    color_hex = args.hex
+    active_name, active_dir, default_shape = get_active_theme_dir()
+    shape = getattr(args, 'shape', None)
+    if shape:
+        set_active_shape(shape)
+        active_shape = normalize_shape(shape)
+    else:
+        active_shape = default_shape
+
+    print(f"Applying custom accent color: {color_hex} to {active_name} (shape: {active_shape})")
+    palette = get_current_palette(custom_hex=color_hex)
+    print(f"Palette: Container={palette.container_hex}, Glyph={palette.glyph_hex}")
+
+    _apply_palette_everywhere(palette, active_dir, active_shape)
+    print(f"Theme and GNOME Shell successfully updated with custom color {color_hex}!")
+
+
+def cmd_set_colors(args):
+    """Pin a manual foreground (glyph) and/or background (container) colour."""
+    from pixel_monochrome.extractor import normalize_hex_color
+    from pixel_monochrome.shapes import get_color_overrides, set_color_overrides
+
+    if args.reset_colors:
+        set_color_overrides(clear=True)
+        active_name, active_dir, active_shape = get_active_theme_dir()
+        print("Cleared manual colours - palette follows the wallpaper again.")
+        palette = get_current_palette()
+        print(f"Palette: Container={palette.container_hex}, Glyph={palette.glyph_hex}")
+        _apply_palette_everywhere(palette, active_dir, active_shape)
+        print("Theme rebuilt from the wallpaper.")
+        return
+
+    fg = bg = None
+    try:
+        if args.fg:
+            fg = normalize_hex_color(args.fg)
+        if args.bg:
+            bg = normalize_hex_color(args.bg)
+    except ValueError as e:
+        print(f"Error: {e}", file=sys.stderr)
+        sys.exit(1)
+
+    if fg is None and bg is None:
+        cur_fg, cur_bg = get_color_overrides()
+        print("Manual colours (set with --fg / --bg, clear with --reset-colors):")
+        print(f"  foreground / glyph     : {cur_fg or '(auto - follows wallpaper)'}")
+        print(f"  background / container : {cur_bg or '(auto - follows wallpaper)'}")
+        return
+
+    set_color_overrides(foreground=fg, background=bg)
+    cur_fg, cur_bg = get_color_overrides()
+
+    active_name, active_dir, default_shape = get_active_theme_dir()
+    shape = getattr(args, 'shape', None)
+    active_shape = normalize_shape(shape) if shape else default_shape
+    if shape:
+        set_active_shape(shape)
+
+    print(f"Applying manual colours to {active_name} (shape: {active_shape})")
+    print(f"  foreground / glyph     : {cur_fg or '(auto)'}")
+    print(f"  background / container : {cur_bg or '(auto)'}")
+    palette = get_current_palette()
+    print(f"Palette: Container={palette.container_hex}, Glyph={palette.glyph_hex}")
+
+    _apply_palette_everywhere(palette, active_dir, active_shape)
+    print("Manual colours pinned (they now survive wallpaper changes).")
+    print("Use --reset-colors to return to automatic wallpaper colours.")
+
+
+def cmd_status(args):
+    wall = get_gnome_wallpaper_path()
+    palette = get_current_palette()
+    try:
+        from gi.repository import Gio
+        settings = Gio.Settings.new('org.gnome.desktop.interface')
+        active_theme = settings.get_string('icon-theme')
+        color_scheme = settings.get_string('color-scheme')
+    except Exception:
+        active_theme = "Unknown"
+        color_scheme = "Unknown"
+
+    try:
+        from gi.repository import Gio
+        shell_settings = Gio.Settings.new('org.gnome.shell.extensions.user-theme')
+        active_shell = shell_settings.get_string('name')
+    except Exception:
+        active_shell = "Unknown"
+
+    active_shape = get_active_shape(active_theme)
+    shape_desc = SUPPORTED_SHAPES.get(active_shape, {}).get("desc", "")
+
+    print("=" * 52)
+    print("  Pixel Monochrome Suite Status")
+    print("=" * 52)
+    print(f"  Active Icon Theme  : {active_theme}")
+    print(f"  Active Icon Shape  : {active_shape} ({shape_desc})")
+    print(f"  Active Shell Theme : {active_shell}")
+    print(f"  Color Scheme       : {color_scheme}")
+    print(f"  Current Wallpaper  : {wall}")
+    print(f"  Icon Theme Dir     : {DEFAULT_THEME_DIR}")
+    print(f"  Shell Theme Dir    : {DEFAULT_SHELL_THEME_DIR}")
+    print("  Material You Palette:")
+    for k, v in palette.to_dict().items():
+        print(f"    - {k:<16}: {v}")
+    try:
+        from pixel_monochrome.shapes import get_color_overrides
+
+        fg, bg = get_color_overrides()
+        if fg or bg:
+            print("  Manual Colors (pinned):")
+            print(f"    - {'FOREGROUND':<16}: {fg or '(auto)'}")
+            print(f"    - {'BACKGROUND':<16}: {bg or '(auto)'}")
+    except Exception:
+        pass
+    print("=" * 52)
+
+
+def cmd_watch(args):
+    watcher = UnifiedThemeWatcher(DEFAULT_THEME_DIR)
+    watcher.run()
+
+
+def cmd_auto_theme(args):
+    _, active_dir, default_shape = get_active_theme_dir()
+    shape = getattr(args, 'shape', None)
+    active_shape = normalize_shape(shape) if shape else default_shape
+    print(f"Auto-theming all installed applications (shape: {active_shape})...")
+    palette = get_current_palette()
+    changed = []
+    count = auto_theme_system(active_dir, palette=palette, force=args.force, shape=active_shape, changed_desktops=changed)
+    for desktop in changed:
+        from pixel_monochrome.auto_themer import auto_theme_desktop_file_everywhere
+        auto_theme_desktop_file_everywhere(desktop, palette, skip_existing=False)
+    if changed:
+        notify_gnome_shell(active_dir)
+    print(f"Auto-theming complete! {count} applications processed.")
+
+
+def cmd_theme_app(args):
+    target = args.theme_app
+    shape = getattr(args, 'shape', None)
+    active_shape = normalize_shape(shape) if shape else get_active_shape()
+    print(f"Processing application: {target} (shape: {active_shape})")
+    palette = get_current_palette()
+    desktop_path = Path(target)
+    if not desktop_path.exists():
+        # Check standard desktop directories
+        for d in [
+            Path.home() / ".local" / "share" / "applications",
+            Path("/var/lib/flatpak/exports/share/applications"),
+            Path("/usr/share/applications")
+        ]:
+            c = d / f"{target}.desktop"
+            if c.exists():
+                desktop_path = c
+                break
+
+    if not desktop_path.exists():
+        print(f"Error: Could not find desktop file for '{target}'", file=sys.stderr)
+        sys.exit(1)
+
+    ok = auto_theme_desktop_file(desktop_path, DEFAULT_THEME_DIR, palette, shape=active_shape)
+    if ok:
+        print(f"Successfully themed '{desktop_path.name}'! Refreshing icon cache...")
+        from pixel_monochrome.theme_builder import update_icon_cache
+        update_icon_cache(DEFAULT_THEME_DIR)
+        notify_gnome_shell()
+    else:
+        print(f"Failed to auto-theme '{target}'", file=sys.stderr)
+
+
+def cmd_install(args):
+    from pixel_monochrome.release_install import main as install
+    return install([])
+
+
+def cmd_install_shell(args):
+    print("Installing Pixel Monochrome GNOME Shell theme (Android 16 M3X)...")
+    palette = get_current_palette()
+    from pixel_monochrome.release_install import remember_settings
+    remember_settings(include_shell=True)
+    base = build_shell_theme(palette=palette)
+    print(f"Installed shell theme at: {base}")
+    if getattr(args, 'activate_shell', False):
+        activate_shell_theme()
+    print("Shell theme installation complete!")
+
+
+def cmd_activate_shell(args):
+    print("Activating Pixel-Monochrome GNOME Shell theme...")
+    from pixel_monochrome.release_install import remember_settings
+    remember_settings(include_shell=True)
+    activate_shell_theme()
+
+
+def cmd_activate(args):
+    from pixel_monochrome.release_install import activate_icons
+    activate_icons()
+    print("Pixel Monochrome icons activated.")
+
+
+def cmd_install_service(args):
+    from pixel_monochrome.release_install import install_service
+    install_service(ROOT_DIR)
+
+
+def cmd_preview(args):
+    from pixel_monochrome.preview import render_preview
+    print(render_preview(Path(args.output)))
+
+
+def cmd_uninstall(args):
+    from pixel_monochrome.release_install import uninstall
+    uninstall(purge=args.purge)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Pixel Monochrome GNOME Icon & Shell Theme Manager")
+    parser.add_argument("--customize", action="store_true", help="Open the GNOME icon color customizer")
+    parser.add_argument("--install-customizer", action="store_true", help="Add Customize Icons to the GNOME app grid")
+    parser.add_argument("--version", action="version", version="Pixel Monochrome 0.1.0-beta.1")
+    parser.add_argument("--shape", dest="shape", help="Set icon container shape (circle, squircle, rounded-square, teardrop, hexagon, pebble, square, or macos/apple)")
+    parser.add_argument("--list-shapes", action="store_true", help="List all supported icon container shapes and aliases")
+    parser.add_argument("--install-variants", action="store_true", help="Build and install all shape variants as separate themes in ~/.local/share/icons/")
+    parser.add_argument("--recolor", action="store_true", help="Recolor icons and shell theme from active GNOME wallpaper")
+    parser.add_argument("--set-color", dest="hex", help="Set custom hex accent color (e.g. #3F51B5)")
+    parser.add_argument("--fg", "--foreground", dest="fg", help="Pin the glyph (foreground) colour, e.g. #11121a")
+    parser.add_argument("--bg", "--background", dest="bg", help="Pin the container (background) colour, e.g. #c5cbed")
+    parser.add_argument("--reset-colors", action="store_true", help="Clear pinned --fg/--bg colours and follow the wallpaper again")
+    parser.add_argument("--colors", action="store_true", help="Show the current manual foreground/background colours")
+    parser.add_argument("--status", action="store_true", help="Display current theme, wallpaper, and palette status")
+    parser.add_argument("--watch", action="store_true", help="Run background watcher in foreground")
+    parser.add_argument("--install", action="store_true", help="Install icons and shell theme")
+    parser.add_argument("--activate", action="store_true", help="Activate Pixel-Monochrome icon & shell themes in GNOME settings")
+    parser.add_argument("--install-shell", action="store_true", help="Install Android 16 M3X GNOME Shell theme")
+    parser.add_argument("--activate-shell", action="store_true", help="Activate Pixel-Monochrome GNOME Shell theme")
+    parser.add_argument("--auto-theme", action="store_true", help="Auto-theme all installed applications across system and flatpak paths")
+    parser.add_argument("--force", action="store_true", help="Force re-generation of existing auto-themed icons")
+    parser.add_argument("--theme-app", dest="theme_app", help="Theme a specific desktop file or app ID (e.g. org.example.App)")
+    parser.add_argument("--install-service", action="store_true", help="Install and start systemd user service")
+    parser.add_argument("--preview", action="store_true", help="Generate high-resolution preview image")
+    parser.add_argument("--output", default="pixel-monochrome-preview.png", help="Output path for --preview")
+    parser.add_argument("--purge", action="store_true", help="Also remove saved preferences when uninstalling")
+    parser.add_argument("--uninstall", action="store_true", help="Uninstall theme, remove background service, and reset themes")
+
+    if len(sys.argv) == 1:
+        parser.print_help()
+        sys.exit(0)
+
+    args = parser.parse_args()
+
+    if args.customize:
+        try:
+            from pixel_monochrome.customizer import run_customizer
+            sys.exit(run_customizer())
+        except (ImportError, ValueError) as exc:
+            parser.exit(1, f"Cannot open Customize Icons: {exc}\nGTK4 and libadwaita are required.\n")
+    elif args.install_customizer:
+        from pixel_monochrome.customizer import install_launcher
+        print(f"Installed launcher: {install_launcher()}")
+    elif args.list_shapes:
+        cmd_list_shapes(args)
+    elif args.install_variants:
+        cmd_install_variants(args)
+    elif args.recolor:
+        cmd_recolor(args)
+    elif args.colors or args.fg or args.bg or args.reset_colors:
+        cmd_set_colors(args)
+    elif args.hex:
+        cmd_set_color(args)
+    elif args.shape and not (args.install or args.auto_theme or args.theme_app):
+        cmd_set_shape(args)
+    elif args.status:
+        cmd_status(args)
+    elif args.watch:
+        cmd_watch(args)
+    elif args.auto_theme:
+        cmd_auto_theme(args)
+    elif args.theme_app:
+        cmd_theme_app(args)
+    elif args.install:
+        cmd_install(args)
+    elif args.activate:
+        cmd_activate(args)
+    elif args.install_shell:
+        cmd_install_shell(args)
+    elif args.activate_shell:
+        cmd_activate_shell(args)
+    elif args.install_service:
+        cmd_install_service(args)
+    elif args.preview:
+        cmd_preview(args)
+    elif args.uninstall:
+        cmd_uninstall(args)
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (RuntimeError, ValueError, OSError, subprocess.CalledProcessError) as exc:
+        print(f'Error: {exc}', file=sys.stderr)
+        sys.exit(1)

@@ -1,0 +1,34 @@
+name: Bug report
+description: Something isn't working as expected.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Explain what you expected and what happened instead. Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Desktop and version
+      placeholder: Fedora version, GNOME version, pack version
+    validations:
+      required: true
+  - type: input
+    id: appearance
+    attributes:
+      label: Shape and appearance
+      placeholder: Pebble, Follow system, custom colors or automatic
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Remove private paths and account details before sharing.
+      render: text
