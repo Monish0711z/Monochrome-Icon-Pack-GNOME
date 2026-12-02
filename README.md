@@ -40,22 +40,29 @@ screenshots are separate customizations.
 
 ## On the desktop
 
-A look at the pack in everyday use: monochrome folders and dock icons in Files,
-and a consistent set of app tiles across GNOME's app grid.
+The same GNOME setup with dark and light icon palettes, shown in Files and the app grid.
 
-![Monochrome folders in Files and themed app icons in the dock](assets/desktop-files.png)
+### Dark icons
 
-![GNOME app grid with dark monochrome tiles and faint outlines along their edges](assets/app-grid-dark.png)
+Near-charcoal tiles carry a very subtle wallpaper tint. A fine, low-opacity outline
+follows the edges and corners, while the foreground stays easy to read.
 
-In dark mode, backgrounds stay near charcoal with a very subtle wallpaper tint.
-A fine, low-opacity outline follows each app tile's shape, giving its edges and
-corners a little definition against dark surfaces. Foreground colors follow the
-wallpaper too; a neutral wallpaper gives the grayscale look shown here.
-Light mode keeps its clean, border-free appearance.
+![Dark monochrome folders and dock icons in Files, in a cropped desktop view](assets/desktop-files.png)
 
-These are desktop and app-grid views of the same setup, rather than a before/after
-comparison. The wallpaper, dock, Shell, and window styling are separate from the
-icon pack; app logos shown here are generated locally from installed applications.
+![GNOME app grid with dark monochrome tiles and faint outlines](assets/app-grid-dark.png)
+
+### Light icons
+
+Soft, light backgrounds pair with dark foregrounds and a clean, border-free finish.
+The icon appearance can be selected independently of the surrounding desktop theme.
+
+![Light monochrome folders, documents, and dock icons in Files](assets/desktop-files-light.png)
+
+![GNOME app grid with light monochrome tiles and dark foregrounds](assets/app-grid-light.png)
+
+Both palettes follow wallpaper colors; the neutral wallpaper here produces a
+grayscale look. The wallpaper, dock, Shell, and window styling are separate from
+the icon pack. App logos shown here are generated locally from installed applications.
 
 ## Pick your shape
 
