@@ -154,7 +154,7 @@ def main(argv=None):
             write_state(state)
     remember_settings(include_shell=args.with_shell)
     state = read_state()
-    state.update(managed_install=True, version='0.1.0-beta.1')
+    state.update(managed_install=True, version='0.1.0-beta.2')
     write_state(state)
     # Copy only runtime source, never local configs, artwork caches or backups.
     paths['program'].mkdir(parents=True, exist_ok=True)

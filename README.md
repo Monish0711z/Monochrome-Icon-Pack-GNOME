@@ -33,7 +33,7 @@ If you like a desktop where everything feels like it belongs together, give it a
 - **Light, Dark, or Follow system**, with independent foreground and background overrides.
 - **A user-local installer and uninstaller** that remembers the previous icon theme.
 
-**Current release: 0.1.0-beta.1.** Built for Fedora GNOME with a systemd user
+**Current release: 0.1.0-beta.2.** Built for Fedora GNOME with a systemd user
 session. Ubuntu 24.04 is the CI target; testing on more desktops is welcome.
 This project changes icons. The widgets, wallpaper, and dock in my personal
 screenshots are separate customizations.
@@ -72,7 +72,7 @@ sudo dnf install python3-gobject python3-pillow python3-cairo gtk4 libadwaita li
 <summary><strong>Ubuntu 24.04+</strong></summary>
 
 ```bash
-sudo apt install python3-gi python3-gi-cairo python3-cairo python3-pil gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-rsvg-2.0 libgtk-3-bin
+sudo apt install python3-gi python3-gi-cairo python3-cairo python3-pil gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-rsvg-2.0 libgtk-3-bin gsettings-desktop-schemas
 ```
 
 Ubuntu desktop testing is still needed; the automated checks run on Ubuntu 24.04.
@@ -143,10 +143,11 @@ preview, and separate foreground/background pickers. Explore freely, then press
 | Appearance | Icon background | Icon foreground |
 | :--- | :--- | :--- |
 | Light | Soft wallpaper-derived tone | Dark wallpaper-derived tone |
-| Dark | Consistent **`#241f31`** | Light wallpaper-derived tone |
+| Dark | Near-charcoal with a subtle wallpaper tint | Light wallpaper-derived tone |
 | Follow system | Follows GNOME's light/dark preference | Matches the chosen appearance |
 
-Custom colors stay pinned across wallpaper changes. **Restore defaults** returns
+Dark backgrounds stay deeply dark, with only a faint reflection of the wallpaper
+hue. Neutral wallpapers produce neutral charcoal. Custom colors stay pinned across wallpaper changes. **Restore defaults** returns
 to automatic colors and Follow system. Folders use brighter tones to stay readable
 in dark file views.
 

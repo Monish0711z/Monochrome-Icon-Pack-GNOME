@@ -96,14 +96,29 @@ class PaletteBehaviourTest(unittest.TestCase):
             for dark_mode in (False, True):
                 p = MaterialPalette(base, dark_mode=dark_mode)
                 colors = (p.glyph_rgb, p.folder_glyph_rgb, p.mime_glyph_rgb, p.device_glyph_rgb)
-                if not dark_mode:
-                    colors += (p.container_rgb,)
-                else:
-                    self.assertEqual(p.container_hex, "#241f31")
+                colors += (p.container_rgb,)
                 for color in colors:
                     hue, _, _ = rgb_to_hsl(*color)
                     distance = abs(hue - expected_h)
                     self.assertLess(min(distance, 1.0 - distance), 0.02)
+
+    def test_dark_background_has_only_a_faint_tint(self):
+        for base in _base_colors():
+            p = MaterialPalette(base, dark_mode=True)
+            _, saturation, lightness = rgb_to_hsl(*p.container_rgb)
+            self.assertLessEqual(lightness, 0.15, "Dark tiles must stay near charcoal")
+            self.assertLessEqual(saturation, 0.12, "Wallpaper tint must stay subtle")
+            self.assertLessEqual(max(p.container_rgb) - min(p.container_rgb), 8)
+            self.assertEqual(p.device_body_rgb, p.container_rgb)
+
+    def test_dark_background_changes_with_wallpaper_but_not_brightness(self):
+        colors = [MaterialPalette(base, dark_mode=True).container_hex
+                  for base in ((200, 0, 0), (0, 200, 0), (0, 0, 200))]
+        self.assertEqual(len(set(colors)), 3)
+        for base in ((0, 0, 0), (128, 128, 128), (255, 255, 255)):
+            p = MaterialPalette(base, dark_mode=True)
+            self.assertEqual(len(set(p.container_rgb)), 1, "Neutral wallpaper must stay neutral")
+            self.assertLessEqual(max(p.container_rgb), 38)
 
     def test_dark_container_is_darker_than_light(self):
         light = MaterialPalette((33, 73, 156), dark_mode=False)

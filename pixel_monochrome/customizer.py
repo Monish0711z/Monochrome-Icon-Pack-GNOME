@@ -202,7 +202,7 @@ class CustomizerWindow(Adw.ApplicationWindow):
             auto = switch.get_active()
             picker.set_sensitive(not auto)
             value = palette.glyph_hex if key == 'foreground' else palette.container_hex
-            row.set_subtitle((('Theme default · ' if key == 'background' and palette.dark_mode else 'Wallpaper · ') if auto else 'Custom · ') + value)
+            row.set_subtitle(('Wallpaper · ' if auto else 'Custom · ') + value)
             if auto and color_hex(picker.get_rgba()) != value:
                 picker.set_rgba(rgba(value))
         for name, picture in self.pictures:

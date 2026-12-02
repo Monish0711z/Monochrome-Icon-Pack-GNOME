@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0-beta.2
+
+- Dark app and device backgrounds now use near-charcoal with a very subtle wallpaper tint.
+- Neutral wallpapers produce neutral dark backgrounds; custom color overrides still take priority.
+- Customizer labels and preview galleries reflect the dynamic dark palette.
+- Include GNOME settings schemas in Ubuntu dependencies and GitHub CI.
+
 ## 0.1.0-beta.1
 
 - Fresh profiles follow GNOME appearance automatically.

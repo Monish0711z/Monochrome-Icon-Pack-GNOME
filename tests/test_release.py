@@ -46,21 +46,23 @@ class ReleaseTest(unittest.TestCase):
                 with patch('pixel_monochrome.extractor.is_dark_color_scheme', return_value=dark):
                     p = get_current_palette(custom_hex='#3975a2')
                     self.assertEqual(p.dark_mode, dark)
-                    if dark:self.assertEqual(p.container_hex, '#241f31')
-                    else:self.assertNotEqual(p.container_hex, '#241f31')
+                    expected = MaterialPalette((0x39, 0x75, 0xa2), dark_mode=dark)
+                    self.assertEqual(p.container_hex, expected.container_hex)
 
-    def test_dark_background_is_consistent_but_foreground_changes(self):
+    def test_dark_background_and_foreground_follow_wallpaper(self):
         palettes = [MaterialPalette(c, dark_mode=True) for c in ((180,50,80),(40,140,80),(50,80,180))]
-        self.assertEqual({p.container_hex for p in palettes}, {'#241f31'})
+        self.assertEqual(len({p.container_hex for p in palettes}), 3)
         self.assertEqual(len({p.glyph_hex for p in palettes}), 3)
-        self.assertEqual({p.device_body_hex for p in palettes}, {'#241f31'})
+        for p in palettes:
+            self.assertEqual(p.device_body_hex, p.container_hex)
 
     def test_explicit_user_choice_still_overrides_dark_default(self):
         shapes.set_color_preferences(scheme='dark', foreground='#abcdef', background='#121212')
         p=get_current_palette(dark_mode=True)
         self.assertEqual((p.container_hex,p.glyph_hex),('#121212','#abcdef'))
         shapes.set_color_preferences(scheme='system')
-        self.assertEqual(get_current_palette(dark_mode=True).container_hex,'#241f31')
+        automatic = get_current_palette(custom_hex='#3975a2', dark_mode=True)
+        self.assertEqual(automatic.container_hex, MaterialPalette((0x39,0x75,0xa2), dark_mode=True).container_hex)
 
     def make_raster(self):
         source=self.home/'logo.png'

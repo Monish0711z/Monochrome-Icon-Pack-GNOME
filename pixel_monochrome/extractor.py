@@ -268,7 +268,7 @@ class MaterialPalette:
         # These are custom HSL tones, not Google's HCT/Monet palette algorithm.
         if self.dark_mode:
             glyph_s = 0.38 * chroma
-            container_l, glyph_l = 0.24, 0.90
+            container_l, glyph_l = 0.14, 0.90
             # Folder silhouettes sit directly on Files' dark surface, without
             # an enclosing app tile. Keep them visible and their emblems dark.
             folder_body_l, folder_tab_l, folder_glyph_l = 0.72, 0.60, 0.16
@@ -281,7 +281,11 @@ class MaterialPalette:
             mime_body_l, mime_fold_l, mime_glyph_l = 0.90, 0.78, 0.18
             device_body_l, device_glyph_l = 0.82, 0.18
 
-        self.container_rgb = (0x24, 0x1f, 0x31) if self.dark_mode else hsl_to_rgb(self.h, container_s, container_l)
+        # Near-charcoal app tiles carry only a whisper of the wallpaper hue.
+        # Keep this separate from folder/mimetype chroma: those silhouettes
+        # still need their existing visibility on dark file-manager surfaces.
+        app_s = 0.10 * chroma if self.dark_mode else container_s
+        self.container_rgb = hsl_to_rgb(self.h, app_s, container_l)
         self.glyph_rgb = hsl_to_rgb(self.h, glyph_s, glyph_l)
 
         # Folder colors: base body, folder tab/back, folder emblem.

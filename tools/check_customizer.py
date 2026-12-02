@@ -33,17 +33,18 @@ with tempfile.TemporaryDirectory(prefix='pixel-customizer-preview-') as tmp:
         try:
             Adw.StyleManager.get_default().set_color_scheme(Adw.ColorScheme.PREFER_DARK)
             window=CustomizerWindow(app)
-            assert window.palette()[0].container_hex=='#241f31'
+            first_background=window.palette()[0].container_hex
+            assert max(window.palette()[0].container_rgb) <= 40
             first=window.palette()[0].glyph_hex
             window.choice_buttons[1][0].set_active(True)
-            assert window.palette()[0].container_hex=='#241f31'
+            assert window.palette()[0].container_hex!=first_background
             assert window.palette()[0].glyph_hex!=first
             window.channels['background'][1].set_active(False)
             window.channels['background'][2].set_rgba(rgba('#ffe0cc'))
             assert window.palette()[0].container_hex=='#ffe0cc'
             window.reset()
             assert window.scheme_names[window.scheme.get_selected()]=='system'
-            assert window.palette()[0].container_hex=='#241f31'
+            assert window.palette()[0].container_hex==first_background
             window.scheme.set_selected(0)
             assert not window.palette()[0].dark_mode
             window.reset()
@@ -56,7 +57,7 @@ with tempfile.TemporaryDirectory(prefix='pixel-customizer-preview-') as tmp:
                     texture=window.get_renderer().render_texture(snapshot.to_node(),None)
                     target=root/'assets/customizer.png'
                     texture.save_to_png(str(target))
-                    print('Release GUI verified: Follow system, fixed dark background, dynamic foreground, manual override and reset.')
+                    print('Release GUI verified: Follow system, subtly tinted dark background, dynamic foreground, manual override and reset.')
                 except Exception as exc:errors.append(exc)
                 window.destroy();app.quit();return False
             GLib.timeout_add(900,capture)

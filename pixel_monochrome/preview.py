@@ -43,7 +43,7 @@ def render_preview(output):
             ('text-editor', 'Editor'), ('disks', 'Disks'), ('firewall', 'Firewall'),
             ('calculator', 'Calculator'), ('customize-icons', 'Customize')]
     for row, (dark, label, rgb) in enumerate(((False, 'Light / wallpaper colors', (56, 130, 98)),
-                                             (True, 'Dark / #241f31 + dynamic foreground', (89, 104, 181)))):
+                                             (True, 'Dark / subtle wallpaper tint + dynamic foreground', (89, 104, 181)))):
         y = 203 + row * 247
         draw.text((58, y - 38), label, font=font(19), fill='#bcb5c6')
         palette = MaterialPalette(rgb, dark_mode=dark)
