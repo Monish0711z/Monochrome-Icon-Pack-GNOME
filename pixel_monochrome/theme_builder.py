@@ -7,6 +7,7 @@ scalable/symbolic variants, aliases, and updates the GTK icon cache.
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import time
@@ -126,7 +127,15 @@ def apply_palette(svg_text: str, palette: MaterialPalette) -> str:
     tokens = palette.to_dict()
     for token, val in tokens.items():
         svg_text = svg_text.replace(f"__{token}__", val)
-    return svg_text
+    # Only app tiles have this marker; folders and symbolic glyphs keep their
+    # existing silhouettes. Reapply on recolor so switching to light removes it.
+    def outline(match):
+        element = re.sub(r' stroke(?:-width|-opacity|-linejoin)?="[^"]*"', '', match[2])
+        if palette.dark_mode:
+            element = element.replace('/>', f'stroke="{palette.glyph_hex}" stroke-width="4" stroke-opacity="0.10" stroke-linejoin="round" />')
+        return match[1] + element
+    return re.sub(r'(<!-- Material You Container \([^)]*\) -->\s*)(<(?:rect|circle|path)\b[^>]*?/>)',
+                  outline, svg_text, count=1)
 
 
 def populate_symbolic_icons(symbolic_dir: Path) -> None:
@@ -262,7 +271,7 @@ def _restore_auto_icons(
         if old_glyph:
             text = text.replace(old_glyph, palette.glyph_hex)
         try:
-            dest.write_text(text, encoding="utf-8")
+            dest.write_text(apply_palette(text, palette), encoding="utf-8")
             restored += 1
         except Exception:
             pass

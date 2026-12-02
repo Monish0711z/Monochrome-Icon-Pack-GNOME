@@ -388,7 +388,7 @@ def main():
     parser = argparse.ArgumentParser(description="Pixel Monochrome GNOME Icon & Shell Theme Manager")
     parser.add_argument("--customize", action="store_true", help="Open the GNOME icon color customizer")
     parser.add_argument("--install-customizer", action="store_true", help="Add Customize Icons to the GNOME app grid")
-    parser.add_argument("--version", action="version", version="Pixel Monochrome 0.1.0-beta.2")
+    parser.add_argument("--version", action="version", version="Pixel Monochrome 0.1.0-beta.3")
     parser.add_argument("--shape", dest="shape", help="Set icon container shape (circle, squircle, rounded-square, teardrop, hexagon, pebble, square, or macos/apple)")
     parser.add_argument("--list-shapes", action="store_true", help="List all supported icon container shapes and aliases")
     parser.add_argument("--install-variants", action="store_true", help="Build and install all shape variants as separate themes in ~/.local/share/icons/")

@@ -961,7 +961,7 @@ def retemplate_app_icon(
         svg_text,
         count=1,
     )
-    return replaced if count else svg_text
+    return apply_palette(replaced if count else svg_text, palette)
 
 
 def sync_variants_from(source_dir: Path, palette: MaterialPalette | None = None) -> int:

@@ -33,10 +33,29 @@ If you like a desktop where everything feels like it belongs together, give it a
 - **Light, Dark, or Follow system**, with independent foreground and background overrides.
 - **A user-local installer and uninstaller** that remembers the previous icon theme.
 
-**Current release: 0.1.0-beta.2.** Built for Fedora GNOME with a systemd user
+**Current release: 0.1.0-beta.3.** Built for Fedora GNOME with a systemd user
 session. Ubuntu 24.04 is the CI target; testing on more desktops is welcome.
 This project changes icons. The widgets, wallpaper, and dock in my personal
 screenshots are separate customizations.
+
+## On the desktop
+
+A look at the pack in everyday use: monochrome folders and dock icons in Files,
+and a consistent set of app tiles across GNOME's app grid.
+
+![Monochrome folders in Files and themed app icons in the dock](assets/desktop-files.png)
+
+![GNOME app grid with dark monochrome tiles and faint outlines along their edges](assets/app-grid-dark.png)
+
+In dark mode, backgrounds stay near charcoal with a very subtle wallpaper tint.
+A fine, low-opacity outline follows each app tile's shape, giving its edges and
+corners a little definition against dark surfaces. Foreground colors follow the
+wallpaper too; a neutral wallpaper gives the grayscale look shown here.
+Light mode keeps its clean, border-free appearance.
+
+These are desktop and app-grid views of the same setup, rather than a before/after
+comparison. The wallpaper, dock, Shell, and window styling are separate from the
+icon pack; app logos shown here are generated locally from installed applications.
 
 ## Pick your shape
 
@@ -81,7 +100,7 @@ Ubuntu desktop testing is still needed; the automated checks run on Ubuntu 24.04
 
 ### 2. Download and install
 
-Use **Code → Download ZIP** at the top of this repository, extract it, and open a
+Download the ZIP from the [latest beta release](https://github.com/Monish0711z/Monochrome-Icon-Pack-GNOME/releases/tag/v0.1.0-beta.3), extract it, and open a
 terminal in the extracted folder:
 
 ```bash

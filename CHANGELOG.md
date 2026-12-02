@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-beta.3
+
+- Add a fine, low-opacity outline to dark app tiles, following all seven shapes.
+- Preserve outlines when recoloring or syncing automatically themed app logos; remove them in light mode.
+- Add real desktop and app-grid screenshots to the README and refresh generated previews.
+
 ## 0.1.0-beta.2
 
 - Dark app and device backgrounds now use near-charcoal with a very subtle wallpaper tint.
