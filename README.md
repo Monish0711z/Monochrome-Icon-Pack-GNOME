@@ -286,3 +286,9 @@ brand paths aren't shipped in this repository.
 An independent project inspired by Material You. It is not affiliated with Google
 or GNOME. Its palette uses a custom tonal implementation rather than Google's
 HCT/Monet algorithm.
+
+## Companion widgets and panel
+
+[Forma · Material Widgets for GNOME](https://github.com/Monish0711z/Forma-Widgets-GNOME) brings wallpaper-inspired desktop widgets, a shared Dashboard and Performance panel, and an adaptive pill with time, weather, search and music information. Pair it with Monochrome for a coordinated desktop.
+
+[Explore Forma and its screenshots](https://github.com/Monish0711z/Forma-Widgets-GNOME#readme).
